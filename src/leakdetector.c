@@ -250,7 +250,7 @@ void *leakdetector_malloc(bool must, size_t size, const char *file, int line) {
 
 char *leakdetector_asprintf(bool must, const char *fmt, const char *file, int line, ...) {
     va_list ap;
-    va_start(ap, fmt);
+    va_start(ap, line);
     size_t size = vsnprintf(0, 0, fmt, ap) + 1;
     va_end(ap);
 
@@ -259,7 +259,7 @@ char *leakdetector_asprintf(bool must, const char *fmt, const char *file, int li
         return NULL;
     }
 
-    va_start(ap, fmt);
+    va_start(ap, line);
     if (str) {
         vsnprintf(str, size, fmt, ap);
     }
