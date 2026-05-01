@@ -248,6 +248,25 @@ void *leakdetector_malloc(bool must, size_t size, const char *file, int line) {
     return ptr;
 }
 
+void *leakdetector_calloc(bool must, size_t nb, size_t size, const char *file, int line) {
+    void *ptr = calloc(nb, size);
+
+    if (must && UNLIKELY(!ptr)) {
+        fprintf(stderr, "Out of memory\n");
+        abort();
+    }
+
+    #ifdef TRACY_ENABLE
+    TracyCAlloc(ptr, nb*size);
+    #endif
+
+    if (leakdetector) {
+        _add(ptr, nb*size, file, line);
+    }
+
+    return ptr;
+}
+
 char *leakdetector_asprintf(bool must, const char *fmt, const char *file, int line, ...) {
     va_list ap;
     va_start(ap, line);
